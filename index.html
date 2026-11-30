@@ -354,10 +354,8 @@ function open() {
   clearTimeout(againTimer); again.classList.remove("show");
   againTimer = setTimeout(() => again.classList.add("show"), 9000);
 }
-function firstOpen() { if (opened) return; opened = true; clearTimeout(autoTimer); open(); }
-// لو محدش ضغط خلال 5 ثواني، الظرف يتفتح لوحده
-const AUTO_OPEN_MS = 5000;
-const autoTimer = setTimeout(firstOpen, AUTO_OPEN_MS);
+// الظرف مش بيتفتح غير لما الضيف يدوس (الفتح التلقائي اتلغى بطلب صاحب الدعوة — عشان الآية تشتغل مع الفتح)
+function firstOpen() { if (opened) return; opened = true; open(); }
 start.addEventListener("click", e => { e.stopPropagation(); firstOpen(); });
 document.getElementById("env").addEventListener("click", firstOpen);
 again.addEventListener("click", e => { e.stopPropagation(); open(); });
