@@ -318,9 +318,17 @@ aud.addEventListener("play", syncBtn); aud.addEventListener("pause", syncBtn); a
 function recite() {
   if (!CONFIG.recitation) return;
   try { aud.currentTime = 0; } catch (e) {}
-  const p = aud.play(); if (p && p.catch) p.catch(() => {});
-  soundBtn.classList.add("show");
+  const p = aud.play(); if (p && p.catch) p.catch(armTouch);
+  soundBtn.classList.add("show"); syncBtn();
 }
+// لو الظرف اتفتح لوحده (من غير ضغطة)، المتصفح بيمنع الصوت؛ فالتلاوة تشتغل مع أول لمسة للشاشة
+const touchEvents = ["pointerdown", "touchend", "keydown"];
+function onFirstTouch(e) {
+  touchEvents.forEach(ev => document.removeEventListener(ev, onFirstTouch, true));
+  if (e && e.target && e.target.closest && e.target.closest("#sound")) return;   // زرار الصوت بيتصرف لوحده
+  if (aud.paused) recite();
+}
+function armTouch() { touchEvents.forEach(ev => document.addEventListener(ev, onFirstTouch, { capture: true, passive: true })); }
 soundBtn.addEventListener("click", e => { e.stopPropagation(); if (aud.paused) { aud.play(); } else { aud.pause(); } });
 
 /* ورد + لمعة دهب */
@@ -346,7 +354,10 @@ function open() {
   clearTimeout(againTimer); again.classList.remove("show");
   againTimer = setTimeout(() => again.classList.add("show"), 9000);
 }
-function firstOpen() { if (opened) return; opened = true; open(); }
+function firstOpen() { if (opened) return; opened = true; clearTimeout(autoTimer); open(); }
+// لو محدش ضغط خلال 5 ثواني، الظرف يتفتح لوحده
+const AUTO_OPEN_MS = 5000;
+const autoTimer = setTimeout(firstOpen, AUTO_OPEN_MS);
 start.addEventListener("click", e => { e.stopPropagation(); firstOpen(); });
 document.getElementById("env").addEventListener("click", firstOpen);
 again.addEventListener("click", e => { e.stopPropagation(); open(); });
