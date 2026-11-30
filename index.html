@@ -290,7 +290,7 @@ const CONFIG = {
   // الخريطة: بتفتح جوجل ماب على طول على مكان القاعة (اللوكيشن متاخد من جوجل ماب: Sira hall و Olivia hall — في نفس المبنى)
   menMapUrl: "https://www.google.com/maps/dir/?api=1&destination=31.0566099,31.3955727",     // Olivia hall
   womenMapUrl: "https://www.google.com/maps/dir/?api=1&destination=31.0570375,31.3959844",   // Sira hall
-  // تلاوة الآية (الروم 21) بصوت إسلام صبحي — مقصوصة من سورة الروم كاملة من mp3quran.net (من 262.2 لـ 286.95 ثانية). بتشتغل لما الظرف يتفتح
+  // تلاوة الآية (الروم 21) بصوت إسلام صبحي — مقصوصة من سورة الروم كاملة من mp3quran.net (من 262.2 لـ 279.2 ثانية — بتقف عند "ورحمة" زي المكتوب في الكارت). بتشتغل لما الظرف يتفتح
   recitation: "verse-sobhi.wav"
 };
 /* ========================================================= */
@@ -371,8 +371,10 @@ function open() {
   clearTimeout(againTimer); again.classList.remove("show");
   againTimer = setTimeout(() => again.classList.add("show"), 9000);
 }
-// الظرف مش بيتفتح غير لما الضيف يدوس (الفتح التلقائي اتلغى بطلب صاحب الدعوة — عشان الآية تشتغل مع الفتح)
-function firstOpen() { if (opened) return; opened = true; open(); }
+function firstOpen() { if (opened) return; opened = true; clearTimeout(autoTimer); open(); }
+// لو محدش ضغط خلال 5 ثواني، الظرف يتفتح لوحده (الموبايل بيمنع الصوت من غير لمسة، فالآية تشتغل مع أول لمسة للشاشة)
+const AUTO_OPEN_MS = 5000;
+const autoTimer = setTimeout(firstOpen, AUTO_OPEN_MS);
 start.addEventListener("click", e => { e.stopPropagation(); firstOpen(); });
 document.getElementById("env").addEventListener("click", firstOpen);
 again.addEventListener("click", e => { e.stopPropagation(); open(); });
